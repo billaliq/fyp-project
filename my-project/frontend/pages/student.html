@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - FYP System</title>
+    <link rel="stylesheet" href=../styles/styles.css>
+    <style>
+        .health-circle {
+            width: 160px;
+            height: 160px;
+            position: relative;
+        }
+
+        .health-info {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .health-info .percentage {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .health-status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 2px solid;
+        }
+
+        .health-status-badge.green {
+            background: #f0fdf4;
+            border-color: #86efac;
+            color: #15803d;
+        }
+
+        .health-status-badge.yellow {
+            background: #fffbeb;
+            border-color: #fde047;
+            color: #a16207;
+        }
+
+        .health-status-badge.red {
+            background: #fef2f2;
+            border-color: #fca5a5;
+            color: #991b1b;
+        }
+
+        .milestone-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            border-left: 4px solid;
+            border-radius: 8px;
+        }
+
+        .milestone-item.active {
+            background: #eff6ff;
+            border-color: #3b82f6;
+        }
+
+        .milestone-item.inactive {
+            background: #f9fafb;
+            border-color: #d1d5db;
+        }
+
+        .feedback-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            transition: box-shadow 0.2s;
+        }
+
+        .feedback-card:hover {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="dashboard">
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="header-left">
+                <a href="index.html" class="back-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                    <span>Switch Role</span>
+                </a>
+                <div class="divider"></div>
+                <div class="header-title">
+                    <h1>FYP System</h1>
+                    <p>Student Dashboard</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="notification-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                    </svg>
+                    <span class="notification-badge">3</span>
+                </button>
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                    <span id="studentUserName"></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="dashboard-grid">
+            <div class="main-area">
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                        <h2>Project Health Dashboard</h2>
+                        <div class="health-status-badge yellow">
+                            <span style="font-size: 1.25rem;">⚠️</span>
+                            <span>On Track</span>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 160px 1fr; gap: 32px; margin-bottom: 32px;">
+                        <div class="health-circle">
+                            <svg width="160" height="160" style="transform: rotate(-90deg);">
+                                <circle cx="80" cy="80" r="70" stroke="#e5e7eb" stroke-width="12" fill="none"/>
+                                <circle cx="80" cy="80" r="70" stroke="#f59e0b" stroke-width="12" fill="none"
+                                    stroke-dasharray="439.6" stroke-dashoffset="109.9" stroke-linecap="round"/>
+                            </svg>
+                            <div class="health-info">
+                                <div class="percentage">75%</div>
+                                <div class="text-sm text-gray">Complete</div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; flex-direction: column; gap: 16px;">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div style="width: 40px; height: 40px; background: #dbeafe; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2">
+                                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray">Current Stage</p>
+                                    <p style="font-weight: 600;">Midterm Evaluation</p>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div style="width: 40px; height: 40px; background: #f3e8ff; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <polyline points="12 6 12 12 16 14"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray">Next Deadline</p>
+                                    <p style="font-weight: 600;">8 days remaining</p>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div style="width: 40px; height: 40px; background: #d1fae5; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+                                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                        <polyline points="22 4 12 14.01 9 11.01"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray">Weekly Log Streak</p>
+                                    <p style="font-weight: 600;">7 consecutive weeks</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.875rem; color: #6b7280;">
+                            <span>Project Timeline</span>
+                            <span>Week 8 of 10</span>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar yellow" style="width: 75%;"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 0.75rem; color: #9ca3af;">
+                            <span>Proposal</span>
+                            <span>Midterm</span>
+                            <span>Final Defense</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Recent Feedback</h3>
+                        <button class="btn-secondary" onclick="showFeedbackTimeline()">View All</button>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <div class="feedback-card">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <div>
+                                    <p style="font-weight: 600;">Dr. Sarah Johnson</p>
+                                    <p class="text-sm text-gray">Supervisor</p>
+                                </div>
+                                <span class="text-sm text-gray">2 hours ago</span>
+                            </div>
+                            <p class="text-gray">Your proposal shows good potential, but the methodology section needs more detail.</p>
+                        </div>
+
+                        <div class="feedback-card">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                                <div>
+                                    <p style="font-weight: 600;">Prof. Michael Chen</p>
+                                    <p class="text-sm text-gray">Coordinator</p>
+                                </div>
+                                <span class="text-sm text-gray">1 day ago</span>
+                            </div>
+                            <p class="text-gray">Midterm evaluation has been scheduled for December 15th at 2:00 PM in Room 401.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: 16px;">Upcoming Milestones</h3>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <div class="milestone-item active">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                            <div style="flex: 1;">
+                                <p style="font-weight: 600;">Midterm Presentation</p>
+                                <p class="text-sm text-gray">December 15, 2025 - 8 days remaining</p>
+                            </div>
+                        </div>
+
+                        <div class="milestone-item inactive">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                            </svg>
+                            <div style="flex: 1;">
+                                <p style="font-weight: 600;">Draft Report Submission</p>
+                                <p class="text-sm text-gray">January 10, 2026 - 34 days remaining</p>
+                            </div>
+                        </div>
+
+                        <div class="milestone-item inactive">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2">
+                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                            </svg>
+                            <div style="flex: 1;">
+                                <p style="font-weight: 600;">Final Defense</p>
+                                <p class="text-sm text-gray">February 20, 2026 - 75 days remaining</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: 16px;">Quick Actions</h3>
+                    <div class="quick-actions">
+                        <button class="action-btn primary" onclick="showSubmissionForm()">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                            <span>Submit Weekly Log</span>
+                        </button>
+
+                        <button class="action-btn secondary" onclick="showFeedbackTimeline()">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                            </svg>
+                            <span>View All Feedback</span>
+                            <span class="action-badge">3</span>
+                        </button>
+
+                        <button class="action-btn primary" onclick="showProposalSubmissionForm()">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <line x1="12" y1="17" x2="12" y2="17"/>
+                                <line x1="9" y1="13" x2="15" y2="13"/>
+                            </svg>
+                            <span>Submit Proposal</span>
+                        </button>
+                        <button class="action-btn secondary">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                            <span>Schedule Meeting</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: 16px;">Project Information</h3>
+                    <div style="display: flex; flex-direction: column; gap: 12px; font-size: 0.875rem;">
+                        <div>
+                            <p class="text-gray">Project Title</p>
+                            <p style="font-weight: 600;">AI-Powered Healthcare Diagnostic System</p>
+                        </div>
+                        <div>
+                            <p class="text-gray">Supervisor</p>
+                            <p style="font-weight: 600;">Dr. Sarah Johnson</p>
+                        </div>
+                        <div>
+                            <p class="text-gray">Co-Supervisor</p>
+                            <p style="font-weight: 600;">Dr. Michael Williams</p>
+                        </div>
+                        <div>
+                            <p class="text-gray">Status</p>
+                            <span class="badge badge-warning">In Progress</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: 16px;">Notifications</h3>
+                    <div id="studentNotifications" style="display: flex; flex-direction: column; gap: 8px; font-size: 0.875rem;">
+                        <p class="text-gray">No notifications yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="feedbackModal" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h2>Feedback Timeline</h2>
+                <button class="modal-close" onclick="closeFeedbackModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <div class="alert alert-warning">
+                        <div style="display: flex; gap: 12px;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                            </svg>
+                            <div style="flex: 1;">
+                                <p style="font-weight: 600; margin-bottom: 4px;">Action Required</p>
+                                <p>Revise and resubmit proposal by Dec 12, 2025</p>
+                            </div>
+                        </div>
+                        <div style="margin-top: 12px;">
+                            <p style="font-weight: 600; margin-bottom: 4px;">From: Dr. Sarah Johnson (Supervisor)</p>
+                            <p style="margin-bottom: 8px;">Your proposal shows good potential, but the methodology section needs more detail. Please expand on your data collection methods.</p>
+                            <p class="text-sm text-gray">2 hours ago</p>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <div style="display: flex; gap: 12px;">
+                            <div style="flex: 1;">
+                                <p style="font-weight: 600; margin-bottom: 4px;">From: Prof. Michael Chen (Coordinator)</p>
+                                <p style="margin-bottom: 8px;">Midterm evaluation has been scheduled for December 15th at 2:00 PM in Room 401.</p>
+                                <p class="text-sm text-gray">1 day ago</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-success">
+                        <div style="display: flex; gap: 12px;">
+                            <div style="flex: 1;">
+                                <p style="font-weight: 600; margin-bottom: 4px;">From: Dr. Sarah Johnson (Supervisor)</p>
+                                <p style="margin-bottom: 8px;">Weekly log for Week 7 approved. Great progress on the literature review!</p>
+                                <p class="text-sm text-gray">3 days ago</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeFeedbackModal()">Close Timeline</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="proposalModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2>Submit Project Proposal</h2>
+                <button class="modal-close" onclick="closeProposalModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form onsubmit="handleProposalSubmission(event)">
+                    <div style="margin-bottom: 16px;">
+                        <label for="proposalTitle" style="display: block; font-weight: 600; margin-bottom: 4px;">Proposal Title</label>
+                        <input type="text" id="proposalTitle" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required>
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <label for="proposalFile" style="display: block; font-weight: 600; margin-bottom: 4px;">Upload Proposal Document (PDF/DOCX)</label>
+                        <input type="file" id="proposalFile" accept=".pdf,.docx" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;" required>
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <label for="proposalNotes" style="display: block; font-weight: 600; margin-bottom: 4px;">Notes to Coordinator/Supervisor (Optional)</label>
+                        <textarea id="proposalNotes" rows="4" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Upload and Submit Proposal</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- Shared API helper (defines API_BASE_URL) -->
+    <script src="../scripts/api.js"></script>
+    <script>
+        function getCurrentUser() {
+            try {
+                const raw = localStorage.getItem('fypUser');
+                return raw ? JSON.parse(raw) : null;
+            } catch {
+                return null;
+            }
+        }
+
+        function showFeedbackTimeline() {
+            document.getElementById('feedbackModal').classList.add('active');
+        }
+
+        function closeFeedbackModal() {
+            document.getElementById('feedbackModal').classList.remove('active');
+        }
+
+        function showSubmissionForm() {
+            alert('Submission form would open here');
+        }
+
+        // New JavaScript functions for Proposal Modal
+        function showProposalSubmissionForm() {
+            document.getElementById('proposalModal').classList.add('active');
+        }
+
+        function closeProposalModal() {
+            document.getElementById('proposalModal').classList.remove('active');
+        }
+
+        async function handleProposalSubmission(event) {
+            event.preventDefault();
+
+            const titleInput = document.getElementById('proposalTitle');
+            const fileInput = document.getElementById('proposalFile');
+            const notesInput = document.getElementById('proposalNotes');
+
+            if (!titleInput || !fileInput || !notesInput) {
+                alert('Form elements not found on the page.');
+                return;
+            }
+
+            if (!fileInput.files || fileInput.files.length === 0) {
+                alert('Please select a proposal file to upload.');
+                return;
+            }
+
+            const file = fileInput.files[0];
+
+            const formData = new FormData();
+            formData.append('proposalTitle', titleInput.value);
+            formData.append('proposalFile', file);
+            formData.append('proposalNotes', notesInput.value);
+            const user = getCurrentUser();
+            formData.append('studentName', user && user.name ? user.name : 'Current Student');
+            formData.append('coordinatorName', 'Prof. Michael Chen');
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/proposals`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    const message = errorData.error || 'Failed to submit proposal.';
+                    alert(message);
+                    return;
+                }
+
+                alert('Proposal submitted successfully to the coordinator!');
+                // Reset form and close modal
+                titleInput.value = '';
+                fileInput.value = '';
+                notesInput.value = '';
+                closeProposalModal();
+            } catch (error) {
+                console.error('Error submitting proposal:', error);
+                alert('An error occurred while submitting the proposal.');
+            }
+        }
+
+        // Load latest proposal status as a notification for the student
+        async function loadStudentNotifications() {
+            const container = document.getElementById('studentNotifications');
+            if (!container) return;
+
+            container.innerHTML = '<p class="text-gray">Loading notifications...</p>';
+
+            try {
+                const user = getCurrentUser();
+                const encodedName = encodeURIComponent(user && user.name ? user.name : 'Current Student');
+                const response = await fetch(`${API_BASE_URL}/proposals?studentName=${encodedName}`);
+                if (!response.ok) {
+                    container.innerHTML = '<p class="text-gray">Could not load notifications.</p>';
+                    return;
+                }
+
+                const result = await response.json();
+                const proposals = result.data || [];
+
+                if (!proposals.length) {
+                    container.innerHTML = '<p class="text-gray">No proposal submissions yet.</p>';
+                    return;
+                }
+
+                const latest = proposals[0];
+                const submittedAt = new Date(latest.submittedAt).toLocaleString();
+
+                let statusText = '';
+                let statusClass = 'badge-warning';
+
+                if (latest.status === 'approved') {
+                    statusText = 'Approved';
+                    statusClass = 'badge-success';
+                } else if (latest.status === 'rejected') {
+                    statusText = 'Rejected';
+                    statusClass = 'badge-danger';
+                } else {
+                    statusText = 'Pending Review';
+                    statusClass = 'badge-warning';
+                }
+
+                const comment = latest.coordinatorComment || 'No coordinator comment yet.';
+
+                container.innerHTML = `
+                    <div>
+                        <p class="text-gray">Latest Proposal:</p>
+                        <p style="font-weight: 600;">${latest.proposalTitle}</p>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span class="badge ${statusClass}">${statusText}</span>
+                        <span class="text-sm text-gray">Submitted: ${submittedAt}</span>
+                    </div>
+                    <div>
+                        <p class="text-gray">Coordinator Feedback</p>
+                        <p class="text-sm">${comment}</p>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('Failed to load student notifications:', error);
+                container.innerHTML = '<p class="text-gray">Error loading notifications.</p>';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = getCurrentUser();
+            const nameSpan = document.getElementById('studentUserName');
+            if (!user || user.role !== 'student') {
+                window.location.href = '/';
+                return;
+            }
+            if (nameSpan) {
+                nameSpan.textContent = user.name;
+            }
+
+            loadStudentNotifications();
+        });
+    </script>
+</body>
+</html>

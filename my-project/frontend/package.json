@@ -1,0 +1,12 @@
+{
+  "name": "fyp-project",
+  "private": true,
+  "scripts": {
+  "dev": "concurrently -k -n BACK,FRONT -c cyan,yellow \"npm --prefix backend run dev\" \"npm --prefix frontend run dev\"",
+  "backend": "npm --prefix backend run dev",
+  "frontend": "npm --prefix frontend run dev"
+},
+  "devDependencies": {
+    "concurrently": "^9.0.1"
+  }
+}

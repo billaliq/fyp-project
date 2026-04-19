@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FYP Management System</title>
+    <link rel="stylesheet" href="../styles/styles.css">
+    <script src="../scripts/api.js"></script>
+    <style>
+        .login-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.35);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+
+        .login-modal-card {
+            max-width: 420px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="content-wrapper">
+            <div class="header-section">
+                <h1 class="main-title">FYP Management System</h1>
+                <p class="subtitle">Streamlined Final Year Project workflow with 4-click efficiency</p>
+                <div id="status-message" style="display:none; padding: 10px; margin: 10px 0; border-radius: 4px;"></div>
+            </div>
+
+            <!-- Login Modal (hidden until a role card is clicked) -->
+            <div id="loginSection" class="login-modal-backdrop">
+                <div class="card login-modal-card">
+                    <h2 class="card-title" style="margin-bottom: 8px;">Login</h2>
+                    <p class="text-sm text-gray" style="margin-bottom: 16px;">
+                        Use one of the demo accounts to sign in:
+                        student@example.com / student123, supervisor@example.com / supervisor123,
+                        coordinator@example.com / coordinator123, panel@example.com / panel123.
+                    </p>
+                    <form id="loginForm" onsubmit="handleLogin(event)">
+                        <div style="margin-bottom: 12px;">
+                            <label for="loginEmail" style="display:block; font-size:0.875rem; margin-bottom:4px;">Email</label>
+                            <input id="loginEmail" type="email" required
+                                style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:6px;">
+                        </div>
+                        <div style="margin-bottom: 12px;">
+                            <label for="loginPassword" style="display:block; font-size:0.875rem; margin-bottom:4px;">Password</label>
+                            <input id="loginPassword" type="password" required
+                                style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:6px;">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:4px;">Login</button>
+                    </form>
+                    <p id="loginError" class="text-sm" style="color:#b91c1c; margin-top:8px; display:none;"></p>
+                    <p id="loginInfo" class="text-sm text-gray" style="margin-top:8px; display:none;"></p>
+                </div>
+            </div>
+
+            <div class="role-grid">
+                <!-- Student Role Card -->
+                <a href="#" onclick="return handleRoleClick('student')" class="role-card role-student">
+                    <div class="role-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                        </svg>
+                    </div>
+                    <h2>Student</h2>
+                    <p>Track progress, submit proposals, view feedback timeline</p>
+                </a>
+
+                <!-- Supervisor Role Card -->
+                <a href="#" onclick="return handleRoleClick('supervisor')" class="role-card role-faculty">
+                    <div class="role-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 11l3 3L22 4"></path>
+                            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                        </svg>
+                    </div>
+                    <h2>Supervisor</h2>
+                    <p>
+                        Evaluates SRS/SDS content, approves or rejects submissions, guides development,
+                        tracks progress, and assigns marks.
+                    </p>
+                </a>
+
+                <!-- Coordinator Role Card -->
+                <a href="#" onclick="return handleRoleClick('coordinator')" class="role-card role-coordinator">
+                    <div class="role-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
+                    </div>
+                    <h2>Coordinator</h2>
+                    <p>Monitor system health, manage assignments, track bottlenecks</p>
+                </a>
+
+                <!-- Panel Head Role Card -->
+                <a href="#" onclick="return handleRoleClick('panel')" class="role-card role-panel">
+                    <div class="role-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        </svg>
+                    </div>
+                    <h2>Panel Head</h2>
+                    <p>Schedule defenses, review final marks, manage panel workload</p>
+                </a>
+            </div>
+
+            <div class="footer-text">
+                <p>Select your role to access the dashboard</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function getCurrentUser() {
+            try {
+                const raw = localStorage.getItem('fypUser');
+                return raw ? JSON.parse(raw) : null;
+            } catch {
+                return null;
+            }
+        }
+
+        function redirectForRole(role) {
+            if (role === 'student') {
+                window.location.href = '/student';
+            } else if (role === 'supervisor') {
+                window.location.href = '/faculty';
+            } else if (role === 'coordinator') {
+                window.location.href = '/coordinator';
+            } else if (role === 'panel') {
+                window.location.href = '/panel';
+            }
+        }
+
+        function handleRoleClick(role) {
+            const user = getCurrentUser();
+
+            // If already logged in with this role, go straight to dashboard
+            if (user && user.role === role) {
+                redirectForRole(role);
+                return false;
+            }
+
+            // Otherwise, bring focus to login form and prefill demo email
+            const loginSection = document.getElementById('loginSection');
+            const emailInput = document.getElementById('loginEmail');
+            const passwordInput = document.getElementById('loginPassword');
+            const infoEl = document.getElementById('loginInfo');
+
+            if (loginSection) {
+                loginSection.style.display = 'flex';
+            }
+
+            let demoEmail = '';
+            let demoPassword = '';
+
+            if (role === 'student') {
+                demoEmail = 'student@example.com';
+                demoPassword = 'student123';
+            } else if (role === 'supervisor') {
+                demoEmail = 'supervisor@example.com';
+                demoPassword = 'supervisor123';
+            } else if (role === 'coordinator') {
+                demoEmail = 'coordinator@example.com';
+                demoPassword = 'coordinator123';
+            } else if (role === 'panel') {
+                demoEmail = 'panel@example.com';
+                demoPassword = 'panel123';
+            }
+
+            if (emailInput && passwordInput) {
+                emailInput.value = demoEmail;
+                passwordInput.value = demoPassword;
+                emailInput.focus();
+            }
+
+            if (infoEl) {
+                infoEl.textContent = `Login as ${role} using the prefilled demo credentials, or replace with your own.`;
+                infoEl.style.display = 'block';
+            }
+
+            // Prevent default link navigation
+            return false;
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const emailInput = document.getElementById('loginEmail');
+            const passwordInput = document.getElementById('loginPassword');
+            const errorEl = document.getElementById('loginError');
+            const infoEl = document.getElementById('loginInfo');
+
+            if (!emailInput || !passwordInput || !errorEl || !infoEl) return;
+
+            errorEl.style.display = 'none';
+            infoEl.style.display = 'none';
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: emailInput.value,
+                        password: passwordInput.value
+                    })
+                });
+
+                if (!response.ok) {
+                    const data = await response.json().catch(() => ({}));
+                    errorEl.textContent = data.error || 'Login failed.';
+                    errorEl.style.display = 'block';
+                    return;
+                }
+
+                const result = await response.json();
+                const user = result.user;
+                localStorage.setItem('fypUser', JSON.stringify(user));
+                infoEl.textContent = `Logged in as ${user.name} (${user.role}). Redirecting...`;
+                infoEl.style.display = 'block';
+
+                setTimeout(() => redirectForRole(user.role), 600);
+            } catch (error) {
+                console.error('Login error:', error);
+                errorEl.textContent = 'An unexpected error occurred during login.';
+                errorEl.style.display = 'block';
+            }
+        }
+
+        // Test API connection and show current user (if any)
+        document.addEventListener('DOMContentLoaded', async function() {
+            const statusDiv = document.getElementById('status-message');
+            try {
+                const response = await fetch('/api');
+                if (response.ok) {
+                    const data = await response.json();
+                    statusDiv.textContent = '✓ Connected to backend';
+                    statusDiv.style.display = 'block';
+                    statusDiv.style.backgroundColor = '#d4edda';
+                    statusDiv.style.color = '#155724';
+                }
+            } catch (error) {
+                statusDiv.textContent = '✗ Backend connection failed';
+                statusDiv.style.display = 'block';
+                statusDiv.style.backgroundColor = '#f8d7da';
+                statusDiv.style.color = '#721c24';
+            }
+
+            const user = getCurrentUser();
+            const infoEl = document.getElementById('loginInfo');
+            if (user && infoEl) {
+                infoEl.textContent = `You are logged in as ${user.name} (${user.role}).`;
+                infoEl.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

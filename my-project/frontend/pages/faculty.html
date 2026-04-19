@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supervisor Dashboard - FYP System</title>
+    <link rel="stylesheet" href="../styles/styles.css">
+    <style>
+        .marks-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+        }
+
+        .marks-badge.assigned {
+            background: #ecfdf3;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .marks-badge.pending {
+            background: #fefce8;
+            color: #854d0e;
+            border: 1px solid #facc15;
+        }
+    </style>
+</head>
+<body class="dashboard">
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="header-left">
+                <a href="index.html" class="back-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                    <span>Switch Role</span>
+                </a>
+                <div class="divider"></div>
+                <div class="header-title">
+                    <h1>FYP System</h1>
+                    <p>Supervisor Dashboard</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="notification-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                    </svg>
+                </button>
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                    <span id="supervisorUserName"></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="dashboard-grid">
+            <!-- Main Area -->
+            <div class="main-area">
+                <!-- Real-time supervised proposals (ADDED) -->
+                <div class="card" style="margin-bottom: 16px;">
+                    <h2 class="card-title" style="margin-bottom: 4px;">Supervised Proposals (Real-Time)</h2>
+                    <p class="text-sm text-gray">
+                        This view shows all submitted proposals, their coordinator status, and your assigned marks. It
+                        refreshes automatically every few seconds.
+                    </p>
+                </div>
+
+                <div class="card" style="margin-bottom: 24px;">
+                    <div class="card-header">
+                        <h3 class="card-title">Proposal List</h3>
+                        <button class="btn btn-secondary" onclick="loadSupervisorProposals()">Refresh</button>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Title</th>
+                                    <th>Status</th>
+                                    <th>Marks</th>
+                                    <th>File</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="supervisorProposalsBody">
+                                <tr>
+                                    <td colspan="6" class="text-sm text-gray">No proposals loaded yet.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Original statistics cards (KEPT) -->
+                <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="stat-card blue">
+                        <p class="stat-label">Pending Evaluations</p>
+                        <p class="stat-value">4</p>
+                    </div>
+                    <div class="stat-card green">
+                        <p class="stat-label">Completed This Week</p>
+                        <p class="stat-value">12</p>
+                    </div>
+                    <div class="stat-card purple">
+                        <p class="stat-label">Supervised Students</p>
+                        <p class="stat-value">8</p>
+                    </div>
+                </div>
+
+                <!-- Original Evaluation Tasks card (KEPT) -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Evaluation Tasks</h2>
+                        <select style="padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px;">
+                            <option>All Tasks</option>
+                            <option>Urgent Only</option>
+                            <option>Due Soon</option>
+                            <option>Low Priority</option>
+                        </select>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;">
+                        <!-- High Priority Card -->
+                        <div class="eval-card high">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
+                                <div>
+                                    <h3 style="margin-bottom: 4px;">Eshal</h3>
+                                    <span class="badge badge-danger">Urgent</span>
+                                </div>
+                            </div>
+                            <p style="font-weight: 600; margin-bottom: 4px;">Blockchain Supply Chain Management</p>
+                            <p class="text-sm text-gray" style="margin-bottom: 16px;">Proposal Review</p>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 16px; font-size: 0.875rem; color: #6b7280;">
+                                <span>⏰ 3 days left</span>
+                                <span>📄 PDF Document</span>
+                            </div>
+                            <button class="btn btn-primary" style="width: 100%;" onclick="openEvaluation('Sarah Mitchell', 'Blockchain Supply Chain Management')">
+                                Start Evaluation
+                            </button>
+                        </div>
+
+                        <!-- High Priority Card 2 -->
+                        <div class="eval-card high">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
+                                <div>
+                                    <h3 style="margin-bottom: 4px;">Bilal</h3>
+                                    <span class="badge badge-danger">Urgent</span>
+                                </div>
+                            </div>
+                            <p style="font-weight: 600; margin-bottom: 4px;">Smart Home IoT Security Framework</p>
+                            <p class="text-sm text-gray" style="margin-bottom: 16px;">Midterm Evaluation</p>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 16px; font-size: 0.875rem; color: #6b7280;">
+                                <span>⏰ 5 days left</span>
+                                <span>📄 PDF Document</span>
+                            </div>
+                            <button class="btn btn-primary" style="width: 100%;" onclick="openEvaluation('James Wilson', 'Smart Home IoT Security Framework')">
+                                Start Evaluation
+                            </button>
+                        </div>
+
+                        <!-- Medium Priority Card -->
+                        <div class="eval-card medium">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
+                                <div>
+                                    <h3 style="margin-bottom: 4px;">Abdullah</h3>
+                                    <span class="badge badge-warning">Due Soon</span>
+                                </div>
+                            </div>
+                            <p style="font-weight: 600; margin-bottom: 4px;">Machine Learning Climate Prediction</p>
+                            <p class="text-sm text-gray" style="margin-bottom: 16px;">Weekly Log Review</p>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 16px; font-size: 0.875rem; color: #6b7280;">
+                                <span>⏰ 8 days left</span>
+                                <span>📄 PDF Document</span>
+                            </div>
+                            <button class="btn btn-primary" style="width: 100%;" onclick="openEvaluation('Emily Chen', 'Machine Learning Climate Prediction')">
+                                Start Evaluation
+                            </button>
+                        </div>
+
+                        <!-- Low Priority Card -->
+                        <div class="eval-card low">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
+                                <div>
+                                    <h3 style="margin-bottom: 4px;">Haseeb</h3>
+                                    <span class="badge badge-success">On Track</span>
+                                </div>
+                            </div>
+                            <p style="font-weight: 600; margin-bottom: 4px;">AR-based Educational Platform</p>
+                            <p class="text-sm text-gray" style="margin-bottom: 16px;">Proposal Review</p>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 16px; font-size: 0.875rem; color: #6b7280;">
+                                <span>⏰ 13 days left</span>
+                                <span>📄 PDF Document</span>
+                            </div>
+                            <button class="btn btn-primary" style="width: 100%;" onclick="openEvaluation('Michael Brown', 'AR-based Educational Platform')">
+                                Start Evaluation
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Original Recent Activity card (KEPT) -->
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: 16px;">Recent Activity</h3>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <div style="display: flex; gap: 16px; padding: 16px; border: 1px solid #e5e7eb; border-radius: 8px;">
+                            <div style="width: 40px; height: 40px; background: #d1fae5; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+                                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                    <polyline points="22 4 12 14.01 9 11.01"/>
+                                </svg>
+                            </div>
+                            <div style="flex: 1;">
+                                <p style="font-weight: 600;">Evaluated proposal for Asim</p>
+                                <p class="text-sm text-gray">2 hours ago</p>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 16px; padding: 16px; border: 1px solid #e5e7eb; border-radius: 8px;">
+                            <div style="width: 40px; height: 40px; background: #dbeafe; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="9" cy="7" r="4"/>
+                                    <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                                </svg>
+                            </div>
+                            <div style="flex: 1;">
+                                <p style="font-weight: 600;">Meeting scheduled with Ayesha</p>
+                                <p class="text-sm text-gray">Yesterday</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: 8px;">Supervisor Responsibilities</h3>
+                    <ul style="font-size: 0.875rem; color: #4b5563; padding-left: 1.25rem; list-style: disc;">
+                        <li>Evaluate SRS/SDS content</li>
+                        <li>Approve or reject submissions</li>
+                        <li>Guide student development and track progress</li>
+                        <li>Assign marks for proposals and related work</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="../scripts/api.js"></script>
+    <script>
+        function getCurrentUser() {
+            try {
+                const raw = localStorage.getItem('fypUser');
+                return raw ? JSON.parse(raw) : null;
+            } catch {
+                return null;
+            }
+        }
+
+        async function loadSupervisorProposals() {
+            const tbody = document.getElementById('supervisorProposalsBody');
+            if (!tbody) return;
+
+            tbody.innerHTML = '<tr><td colspan="6" class="text-sm text-gray">Loading proposals...</td></tr>';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/proposals`);
+                if (!response.ok) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="text-sm text-gray">Failed to load proposals.</td></tr>';
+                    return;
+                }
+
+                const result = await response.json();
+                const proposals = result.data || [];
+
+                if (!proposals.length) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="text-sm text-gray">No proposals submitted yet.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = '';
+
+                proposals.forEach((p) => {
+                    const tr = document.createElement('tr');
+                    const fileUrl = p.fileName ? `/uploads/proposals/${p.fileName}` : '#';
+                    const marksAssigned = p.supervisorMarks !== null && p.supervisorMarks !== undefined;
+
+                    tr.innerHTML = `
+                        <td>${p.studentName || '-'}</td>
+                        <td>${p.proposalTitle || '-'}</td>
+                        <td>${(p.status || 'pending').toUpperCase()}</td>
+                        <td>
+                            <span class="marks-badge ${marksAssigned ? 'assigned' : 'pending'}">
+                                ${marksAssigned ? `${p.supervisorMarks}/100` : 'Not assigned'}
+                            </span>
+                        </td>
+                        <td>
+                            ${
+                                p.fileName
+                                    ? `<a href="${fileUrl}" target="_blank" rel="noopener noreferrer">${p.originalFileName || p.fileName}</a>`
+                                    : '-'
+                            }
+                        </td>
+                        <td>
+                            <button class="btn btn-primary" style="padding:4px 8px; font-size:0.75rem; margin-right:4px;"
+                                onclick="assignMarks(${p.id})">
+                                ${marksAssigned ? 'Update Marks' : 'Assign Marks'}
+                            </button>
+                        </td>
+                    `;
+
+                    tbody.appendChild(tr);
+                });
+            } catch (error) {
+                console.error('Failed to load supervisor proposals:', error);
+                tbody.innerHTML = '<tr><td colspan="6" class="text-sm text-gray">Error loading proposals.</td></tr>';
+            }
+        }
+
+        async function assignMarks(id) {
+            const marksInput = prompt('Enter marks (0-100):');
+            if (marksInput === null) return; // cancelled
+
+            const marks = marksInput.trim() === '' ? null : Number(marksInput);
+            if (marks !== null && (Number.isNaN(marks) || marks < 0 || marks > 100)) {
+                alert('Marks must be a number between 0 and 100.');
+                return;
+            }
+
+            const notes = prompt('Optional notes/feedback for this proposal:') || '';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/proposals/${id}/supervisor`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        marks,
+                        notes
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    const message = errorData.error || 'Failed to save marks.';
+                    alert(message);
+                    return;
+                }
+
+                alert('Marks saved successfully.');
+                loadSupervisorProposals();
+            } catch (error) {
+                console.error('Failed to assign marks:', error);
+                alert('An error occurred while saving marks.');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = getCurrentUser();
+            const nameSpan = document.getElementById('supervisorUserName');
+            if (!user || user.role !== 'supervisor') {
+                window.location.href = '/';
+                return;
+            }
+            if (nameSpan) {
+                nameSpan.textContent = user.name;
+            }
+
+            loadSupervisorProposals();
+            // Refresh every 5 seconds for near real-time view
+            setInterval(loadSupervisorProposals, 5000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Head Dashboard - FYP System</title>
+    <link rel="stylesheet" href="../styles/styles.css">
+    <style>
+        .kanban-board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            overflow-x: auto;
+        }
+
+        .kanban-column {
+            min-width: 280px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .kanban-header {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .kanban-header.pending { background: #f3f4f6; }
+        .kanban-header.scheduled { background: #dbeafe; }
+        .kanban-header.evaluating { background: #fef3c7; }
+        .kanban-header.ready { background: #f3e8ff; }
+        .kanban-header.completed { background: #d1fae5; }
+
+        .kanban-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .kanban-card:hover {
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            border-color: #3b82f6;
+        }
+
+        .eval-checklist {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .eval-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.75rem;
+        }
+
+        .eval-item.complete { color: #10b981; }
+        .eval-item.incomplete { color: #9ca3af; }
+
+        .final-review-step {
+            text-align: center;
+            padding: 48px 24px;
+        }
+
+        .grade-display {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            border: 2px solid #86efac;
+            border-radius: 16px;
+            padding: 32px;
+            margin: 24px 0;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .step-circle.active {
+            background: white;
+            color: #10b981;
+        }
+
+        .step-circle.inactive {
+            background: rgba(255,255,255,0.5);
+            color: white;
+        }
+
+        .step-line {
+            width: 64px;
+            height: 4px;
+            background: rgba(255,255,255,0.5);
+        }
+
+        .step-line.complete {
+            background: white;
+        }
+    </style>
+</head>
+<body class="dashboard">
+    <!-- Header -->
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="header-left">
+                <a href="index.html" class="back-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                    </svg>
+                    <span>Switch Role</span>
+                </a>
+                <div class="divider"></div>
+                <div class="header-title">
+                    <h1>FYP System</h1>
+                    <p>Panel Head Dashboard</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="notification-btn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                    </svg>
+                </button>
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </div>
+                    <span id="panelUserName"></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="dashboard-grid">
+            <!-- Main Area -->
+            <div class="main-area">
+                <div class="card" style="margin-bottom: 24px;">
+                    <h2 class="card-title" style="margin-bottom: 8px;">Panel Pipeline (Real-Time)</h2>
+                    <p class="text-sm text-gray">Shows latest proposals grouped by review status. Updates automatically every few seconds.</p>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: 16px;">Pipeline Status Board</h3>
+                    <div id="panelBoard" class="kanban-board">
+                        <!-- Columns will be rendered here by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Sidebar info -->
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: 8px;">Panel Tools</h3>
+                    <p class="text-sm text-gray">
+                        Scheduling and final mark workflows will appear here once implemented. For now, use the pipeline
+                        board to monitor proposal progress in real time.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Final Mark Review Modal -->
+    <div id="finalReviewModal" class="modal">
+        <div class="modal-content" style="max-width: 1000px;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none;">
+                <div>
+                    <h2 style="color: white;">Final Mark Review</h2>
+                    <p style="color: #d1fae5; font-size: 0.875rem;">3-Click Finalization Process</p>
+                </div>
+                <button class="modal-close" style="color: white;" onclick="closeFinalReview()">&times;</button>
+            </div>
+
+            <!-- Step Indicator -->
+            <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 24px;">
+                <div class="step-indicator" id="stepIndicator">
+                    <div class="step-circle active">1</div>
+                    <div class="step-line"></div>
+                    <div class="step-circle inactive">2</div>
+                    <div class="step-line"></div>
+                    <div class="step-circle inactive">3</div>
+                </div>
+            </div>
+
+            <div class="modal-body">
+                <!-- Step 1 -->
+                <div id="step1" class="final-review-step">
+                    <h3 id="reviewStudentName" style="margin-bottom: 8px;">Alex Thompson</h3>
+                    <p id="reviewProjectTitle" class="text-gray" style="margin-bottom: 24px;">Cybersecurity Threat Detection</p>
+
+                    <div class="alert alert-info" style="margin-bottom: 24px;">
+                        <h3 style="margin-bottom: 16px;">Aggregated Marks Comparison</h3>
+                        <table style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th style="text-align: left;">Evaluator</th>
+                                    <th style="text-align: left;">Role</th>
+                                    <th style="text-align: center;">Score</th>
+                                    <th style="text-align: left;">Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Dr. Sarah Johnson</td>
+                                    <td>Supervisor</td>
+                                    <td style="text-align: center;"><span class="badge badge-success">85/100</span></td>
+                                    <td class="text-sm text-gray">Dec 5, 2025</td>
+                                </tr>
+                                <tr>
+                                    <td>Dr. Michael Chen</td>
+                                    <td>Internal Panel 1</td>
+                                    <td style="text-align: center;"><span class="badge badge-info">78/100</span></td>
+                                    <td class="text-sm text-gray">Dec 6, 2025</td>
+                                </tr>
+                                <tr>
+                                    <td>Dr. Emily Williams</td>
+                                    <td>Internal Panel 2</td>
+                                    <td style="text-align: center;"><span class="badge badge-info">82/100</span></td>
+                                    <td class="text-sm text-gray">Dec 6, 2025</td>
+                                </tr>
+                                <tr>
+                                    <td>Prof. Robert Smith</td>
+                                    <td>External Examiner</td>
+                                    <td style="text-align: center;"><span class="badge badge-success">88/100</span></td>
+                                    <td class="text-sm text-gray">Dec 7, 2025</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div id="step2" class="final-review-step" style="display: none;">
+                    <div style="width: 96px; height: 96px; background: #d1fae5; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px;">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                    </div>
+                    <h3 style="margin-bottom: 16px;">Confirm Final Grade</h3>
+                    <p class="text-gray" style="margin-bottom: 24px;">Please review the final calculated grade before submission</p>
+
+                    <div class="grade-display">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px;">
+                            <div>
+                                <p class="text-sm text-gray" style="margin-bottom: 8px;">Average Score</p>
+                                <p style="font-size: 2.5rem; font-weight: 700; color: #065f46;">83.3/100</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray" style="margin-bottom: 8px;">Final Grade</p>
+                                <p style="font-size: 2.5rem; font-weight: 700; color: #065f46;">B+</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <p class="text-sm">ℹ️ This grade will be permanently recorded and cannot be changed after finalization.</p>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div id="step3" class="final-review-step" style="display: none;">
+                    <div style="width: 128px; height: 128px; background: #d1fae5; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; animation: pulse 2s infinite;">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <h3 style="margin-bottom: 16px;">Ready to Finalize</h3>
+                    <p class="text-gray" style="margin-bottom: 8px;">Click the button below to complete the final sign-off</p>
+                    <p class="text-sm text-gray">This action will finalize the grade and notify all stakeholders</p>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="previousStep()" id="prevBtn">Previous</button>
+                <button class="btn btn-success" onclick="nextStep()" id="nextBtn" style="flex: 1;">Click 1: Review Complete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shared API helper for backend communication -->
+    <script src="../scripts/api.js"></script>
+    <script>
+        function getCurrentUser() {
+            try {
+                const raw = localStorage.getItem('fypUser');
+                return raw ? JSON.parse(raw) : null;
+            } catch {
+                return null;
+            }
+        }
+
+        let currentStep = 1;
+
+        function openFinalReview(studentName, projectTitle) {
+            document.getElementById('reviewStudentName').textContent = studentName;
+            document.getElementById('reviewProjectTitle').textContent = projectTitle;
+            document.getElementById('finalReviewModal').classList.add('active');
+            currentStep = 1;
+            updateReviewStep();
+        }
+
+        function closeFinalReview() {
+            document.getElementById('finalReviewModal').classList.remove('active');
+        }
+
+        function nextStep() {
+            if (currentStep < 3) {
+                currentStep++;
+                updateReviewStep();
+            } else {
+                alert('Grade finalized successfully!');
+                closeFinalReview();
+            }
+        }
+
+        function previousStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateReviewStep();
+            } else {
+                closeFinalReview();
+            }
+        }
+
+        function updateReviewStep() {
+            // Hide all steps
+            for (let i = 1; i <= 3; i++) {
+                document.getElementById('step' + i).style.display = 'none';
+            }
+            // Show current step
+            document.getElementById('step' + currentStep).style.display = 'block';
+
+            // Update step indicator
+            const circles = document.querySelectorAll('.step-circle');
+            const lines = document.querySelectorAll('.step-line');
+
+            circles.forEach((circle, idx) => {
+                if (idx + 1 <= currentStep) {
+                    circle.classList.remove('inactive');
+                    circle.classList.add('active');
+                } else {
+                    circle.classList.remove('active');
+                    circle.classList.add('inactive');
+                }
+            });
+
+            lines.forEach((line, idx) => {
+                if (idx + 1 < currentStep) {
+                    line.classList.add('complete');
+                } else {
+                    line.classList.remove('complete');
+                }
+            });
+
+            // Update buttons
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+
+            if (currentStep === 1) {
+                prevBtn.textContent = 'Cancel';
+                nextBtn.textContent = 'Click 1: Review Complete';
+            } else if (currentStep === 2) {
+                prevBtn.textContent = 'Previous';
+                nextBtn.textContent = 'Click 2: Confirm Grade';
+            } else {
+                prevBtn.textContent = 'Previous';
+                nextBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Click 3: Finalize Grade and Sign-Off';
+            }
+        }
+
+        // Load panel pipeline data in real time
+        async function loadPanelPipeline() {
+            const board = document.getElementById('panelBoard');
+            if (!board) return;
+
+            board.innerHTML = '<p class="text-sm text-gray">Loading pipeline...</p>';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/proposals`);
+                if (!response.ok) {
+                    board.innerHTML = '<p class="text-sm text-gray">Failed to load pipeline data.</p>';
+                    return;
+                }
+
+                const result = await response.json();
+                const proposals = result.data || [];
+
+                const columns = [
+                    {
+                        key: 'pending',
+                        title: 'Pending Review',
+                        description: 'Awaiting coordinator decision',
+                        headerClass: 'pending',
+                        items: proposals.filter(p => p.status === 'pending')
+                    },
+                    {
+                        key: 'approved',
+                        title: 'Approved',
+                        description: 'Cleared by coordinator',
+                        headerClass: 'ready',
+                        items: proposals.filter(p => p.status === 'approved')
+                    },
+                    {
+                        key: 'rejected',
+                        title: 'Rejected',
+                        description: 'Needs revision / resubmission',
+                        headerClass: 'evaluating',
+                        items: proposals.filter(p => p.status === 'rejected')
+                    }
+                ];
+
+                board.innerHTML = '';
+
+                columns.forEach(col => {
+                    const colDiv = document.createElement('div');
+                    colDiv.className = 'kanban-column';
+
+                    const header = document.createElement('div');
+                    header.className = `kanban-header ${col.headerClass}`;
+                    header.innerHTML = `
+                        <h4>${col.title}</h4>
+                        <p class="text-sm text-gray">${col.items.length} proposal(s)</p>
+                    `;
+                    colDiv.appendChild(header);
+
+                    if (!col.items.length) {
+                        const empty = document.createElement('div');
+                        empty.className = 'kanban-card';
+                        empty.innerHTML = '<p class="text-sm text-gray">No proposals in this stage.</p>';
+                        colDiv.appendChild(empty);
+                    } else {
+                        col.items.forEach(p => {
+                            const card = document.createElement('div');
+                            card.className = 'kanban-card';
+                            const submittedAt = new Date(p.submittedAt).toLocaleString();
+                            card.innerHTML = `
+                                <h4 style="margin-bottom: 4px;">${p.studentName || 'Unknown Student'}</h4>
+                                <p class="text-sm text-gray" style="margin-bottom: 8px;">${p.proposalTitle || 'Untitled Proposal'}</p>
+                                <p class="text-xs text-gray" style="margin-bottom: 8px;">Submitted: ${submittedAt}</p>
+                                <div class="eval-checklist">
+                                    <div class="eval-item">
+                                        <span>📄</span>
+                                        <span>${p.originalFileName || p.fileName || 'File uploaded'}</span>
+                                    </div>
+                                    ${
+                                        p.coordinatorComment
+                                            ? `<div class="eval-item complete"><span>💬</span><span>${p.coordinatorComment}</span></div>`
+                                            : ''
+                                    }
+                                </div>
+                            `;
+                            colDiv.appendChild(card);
+                        });
+                    }
+
+                    board.appendChild(colDiv);
+                });
+            } catch (error) {
+                console.error('Failed to load panel pipeline:', error);
+                board.innerHTML = '<p class="text-sm text-gray">Error loading pipeline data.</p>';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = getCurrentUser();
+            const nameSpan = document.getElementById('panelUserName');
+            if (!user || user.role !== 'panel') {
+                window.location.href = '/';
+                return;
+            }
+            if (nameSpan) {
+                nameSpan.textContent = user.name;
+            }
+
+            loadPanelPipeline();
+            // Refresh every 5 seconds for near real-time updates
+            setInterval(loadPanelPipeline, 5000);
+        });
+    </script>
+</body>
+</html>

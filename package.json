@@ -1,0 +1,19 @@
+{
+  "name": "fyp-project",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "scripts": {
+    "dev": "npm --prefix my-project run dev",
+    "backend": "npm --prefix my-project/backend run dev",
+    "frontend": "npm --prefix my-project/frontend run dev",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}

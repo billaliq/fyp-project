@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>FYP Management System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom right, #eef2ff, #ffffff, #e0e7ff);
+      margin: 0;
+      padding: 0;
+    }
+
+    .center-box {
+      max-width: 900px;
+      margin: 40px auto;
+      text-align: center;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .card {
+      background: #fff;
+      padding: 25px;
+      border-radius: 20px;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      transition: 0.3s;
+      border: 2px solid transparent;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: #3b82f6;
+    }
+
+    .dashboard {
+      display: none;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .back-btn {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+  </style>
+
+  <script>
+    function showDashboard(role) {
+      document.getElementById("home").style.display = "none";
+
+      document.getElementById("studentDash").style.display = "none";
+      document.getElementById("facultyDash").style.display = "none";
+      document.getElementById("coordinatorDash").style.display = "none";
+      document.getElementById("panelDash").style.display = "none";
+
+      document.getElementById(role).style.display = "block";
+    }
+
+    function goBack() {
+      document.getElementById("home").style.display = "block";
+
+      document.getElementById("studentDash").style.display = "none";
+      document.getElementById("facultyDash").style.display = "none";
+      document.getElementById("coordinatorDash").style.display = "none";
+      document.getElementById("panelDash").style.display = "none";
+    }
+  </script>
+</head>
+
+<body>
+
+  <!-- HOME SCREEN -->
+  <div id="home" class="center-box">
+    <h1>FYP Management System</h1>
+    <p>Select your role to access the dashboard</p>
+
+    <div class="grid">
+      <div class="card" onclick="showDashboard('studentDash')">
+        <h3>Student</h3>
+        <p>Track progress, submit proposals</p>
+      </div>
+
+      <div class="card" onclick="showDashboard('facultyDash')">
+        <h3>Faculty</h3>
+        <p>Evaluate submissions & feedback</p>
+      </div>
+
+      <div class="card" onclick="showDashboard('coordinatorDash')">
+        <h3>Coordinator</h3>
+        <p>Manage assignments & workflow</p>
+      </div>
+
+      <div class="card" onclick="showDashboard('panelDash')">
+        <h3>Panel Head</h3>
+        <p>Schedule defenses, manage panel</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDENT DASHBOARD -->
+  <div id="studentDash" class="dashboard">
+    <h2>Student Dashboard</h2>
+    <p>Your submissions, progress timeline, feedback, etc.</p>
+    <button class="back-btn" onclick="goBack()">Back</button>
+  </div>
+
+  <!-- FACULTY DASHBOARD -->
+  <div id="facultyDash" class="dashboard">
+    <h2>Faculty Dashboard</h2>
+    <p>Check proposals, provide comments, grade submissions.</p>
+    <button class="back-btn" onclick="goBack()">Back</button>
+  </div>
+
+  <!-- COORDINATOR DASHBOARD -->
+  <div id="coordinatorDash" class="dashboard">
+    <h2>Coordinator Dashboard</h2>
+    <p>Monitor system health and allocations.</p>
+    <button class="back-btn" onclick="goBack()">Back</button>
+  </div>
+
+  <!-- PANEL HEAD DASHBOARD -->
+  <div id="panelDash" class="dashboard">
+    <h2>Panel Head Dashboard</h2>
+    <p>Manage defense schedules and final evaluations.</p>
+    <button class="back-btn" onclick="goBack()">Back</button>
+  </div>
+
+</body>
+</html>
